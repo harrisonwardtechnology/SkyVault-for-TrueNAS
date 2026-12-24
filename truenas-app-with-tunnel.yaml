@@ -1,0 +1,32 @@
+# Same app plus a Cloudflare Tunnel, for getting in from outside the office. Nothing is opened on the firewall.
+# In Cloudflare, point the tunnel's public hostname at http://skyvault:8080 and protect it with an Access app FIRST.
+services:
+  skyvault:
+    image: skyvault:2026.12.24
+    pull_policy: never
+    container_name: skyvault
+    user: "568:568"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 30s
+    ports:
+      - "8443:8443"
+    environment:
+      TZ: America/Chicago
+    volumes:
+      - /mnt/tank/skyvault-data:/data
+      - /mnt/tank/shade-backup:/backup
+    tmpfs:
+      - /tmp
+      - /run/skyvault:uid=568,gid=568,mode=0700
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: "PASTE_YOUR_TUNNEL_TOKEN"

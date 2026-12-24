@@ -1,0 +1,22 @@
+# TrueNAS: Apps > Discover Apps > three dots > Install via YAML. Change "tank" to your pool name.
+services:
+  skyvault:
+    image: skyvault:2026.12.24
+    pull_policy: never
+    container_name: skyvault
+    user: "568:568"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 30s
+    ports:
+      - "8443:8443"
+    environment:
+      TZ: America/Chicago
+    volumes:
+      - /mnt/tank/skyvault-data:/data
+      - /mnt/tank/shade-backup:/backup
+    tmpfs:
+      - /tmp
+      - /run/skyvault:uid=568,gid=568,mode=0700

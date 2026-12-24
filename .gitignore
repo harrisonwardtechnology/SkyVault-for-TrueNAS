@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+*.pem
+*.key
+*.db
+*.db-shm
+*.db-wal
+data/
+*.log
+.DS_Store
