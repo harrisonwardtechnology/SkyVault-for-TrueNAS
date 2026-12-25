@@ -213,7 +213,9 @@ describe("speed", () => {
   });
   it("tests the line during work hours, settles at 80 percent, and waits 30 minutes before the next test", async () => {
     await paced(); await until(() => !!engine.speed.view().line && !engine.speed.view().testing && !!engine.speed.view().limit);
-    const v = engine.speed.view(); expect(v.line!.bps / 250e6).toBeGreaterThan(0.85); expect(v.line!.bps / 250e6).toBeLessThan(1.15); expect(v.limit).toBeCloseTo(v.line!.bps * 0.8, -3); expect(rc()[0]).toBe("/core/bwlimit off");
+    const v = engine.speed.view(); expect(v.line!.bps / 250e6).toBeGreaterThan(0.85); expect(v.line!.bps / 250e6).toBeLessThan(1.15); expect(v.limit).toBeCloseTo(v.line!.bps * 0.8, -3); 
+    // It may hold the work hours limit until files start moving. The line test must run with no limit, then the new limit goes on.
+    const off = rc().indexOf("/core/bwlimit off"); expect(off).toBeGreaterThanOrEqual(0); expect(off).toBeLessThanOrEqual(1); expect(rc().at(-1)).toBe(`/core/bwlimit ${Math.round(v.limit! / 1024)}K`);
     for (let i = 0; i < 5; i++) { await engine.tick(); await nap(10); } expect(v.history.length).toBe(1); clock += 31 * 60_000; await until(() => engine.speed.view().history.length === 2); await done();
   });
   it("changes speed mid-copy without a restart, then goes back to auto when the copy ends", async () => {
